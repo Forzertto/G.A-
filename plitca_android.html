@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плитка, затирка и клей — Лемана ПРО</title>
+<style>
+  :root {
+    --bg-body: #0b172b; --bg-panel: #16213e; --bg-field: #0d1428;
+    --text-main: #e0e6ef; --text-dim: #8d99ad;
+    --accent: #4facfe; --border: #2a3552;
+    --success: #2ecc71; --warning: #f39c12; --danger: #ff6b6b; --yellow: #FFD200;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg-body); color: var(--text-main); }
+
+  header { background: var(--yellow); border-bottom: 3px solid #14181f;
+           padding: 14px 28px; display: flex; align-items: center; gap: 18px; }
+  .lp-logo { background: #14181f; color: var(--yellow); font-weight: 800; font-size: 16px;
+             letter-spacing: 1.5px; padding: 10px 16px; border-radius: 10px; line-height: 1.25;
+             text-align: center; user-select: none; }
+  header h1 { font-size: 18px; font-weight: 800; color: #14181f; }
+  header .sub { font-size: 12.5px; color: #4d4d33; margin-top: 3px; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 0 20px 60px; }
+
+  .step { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px;
+          padding: 26px 28px; margin-bottom: 22px; }
+  .step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .step-head .spacer { flex: 1; }
+  .step-head h2 { font-size: 18px; font-weight: 700; }
+  .step-head .hint { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+  .step-head .btn.small { flex-shrink: 0; align-self: flex-start; margin-top: 2px; }
+  .step-num { width: 34px; height: 34px; border-radius: 50%; background: var(--accent);
+              color: #0b172b; font-weight: 800; font-size: 16px;
+              display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .field label { font-size: 12px; color: var(--text-dim); display: block; margin-bottom: 5px;
+                 text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+  input[type=number], input[type=text], select {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-field); color: var(--text-main); font-size: 16px; }
+  input:focus, select:focus { border-color: var(--accent); outline: none; }
+
+  .btn { padding: 12px 22px; border-radius: 10px; border: 1px solid var(--border);
+         background: #22304f; color: var(--text-main); font-size: 14px; font-weight: 600;
+         cursor: pointer; transition: all .15s; display: inline-flex; align-items: center;
+         gap: 8px; text-decoration: none; }
+  .btn:hover { background: #2c3d63; border-color: var(--accent); }
+  .btn.big { padding: 12px 24px; font-size: 15px; }
+  .btn.small { padding: 9px 18px; font-size: 13.5px; }
+  .btn.accent { background: var(--accent); border-color: var(--accent); color: #0b172b; }
+  .btn.accent:hover { background: #3a9ef0; }
+  .btn.yellow { background: var(--yellow); border-color: var(--yellow); color: #14181f; }
+  .btn.yellow:hover { background: #ffdf4d; }
+  .btn.grey { background: #3a4560; border-color: #4a5675; color: var(--text-main); }
+  .btn.grey:hover { background: #46537a; border-color: var(--accent); }
+  .btn.danger { background: rgba(255,107,107,.15); border-color: rgba(255,107,107,.5); color: #ff6b6b; }
+  .btn.danger:hover { background: rgba(255,107,107,.3); border-color: var(--danger); }
+
+  .status { margin-top: 12px; font-size: 14px; min-height: 20px; }
+  .status.ok { color: var(--success); }
+  .status.err { color: var(--danger); }
+
+  .palette { display: flex; gap: 14px; flex-wrap: wrap; }
+  .swatch-wrap { text-align: center; cursor: pointer; }
+  .swatch { width: 52px; height: 52px; border-radius: 12px; border: 3px solid transparent;
+            transition: transform .15s, border-color .15s; margin: 0 auto; }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.active { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,172,254,.25); }
+  .swatch-name { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+  .custom-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  input[type=color] { width: 52px; height: 52px; border: none; border-radius: 12px; cursor: pointer; background: none; }
+
+  .pickers { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .pick { display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+          border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+          font-size: 14px; background: var(--bg-field); transition: all .15s; }
+  .pick:hover { border-color: var(--accent); }
+  .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .go-row { margin-top: 22px; text-align: center; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  #results, #glueResults { display: none; }
+  .previews { display: flex; gap: 22px; flex-wrap: wrap; }
+  .variant { text-align: center; }
+  .variant canvas { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .variant .vname { font-size: 16px; margin-top: 8px; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 16px; }
+  th, td { text-align: left; padding: 14px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-dim); font-size: 12.5px; text-transform: uppercase; letter-spacing: .5px; }
+  .tag { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; }
+  .tag.exact { background: rgba(46,204,113,.18); color: var(--success); }
+  .tag.close { background: rgba(79,172,254,.12); color: var(--accent); }
+  .tag.warn { background: rgba(243,90,69,.15); color: var(--danger); }
+  tr.rec-row { background: rgba(46,204,113,.14);
+               box-shadow: inset 4px 0 0 var(--success); }
+  tr.rec-row td { border-bottom-color: rgba(46,204,113,.4); }
+  tr.rec-row .title-cell { color: #ffffff; }
+  a.buy { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 16px; }
+  a.buy:hover { text-decoration: underline; }
+  .note-cell { font-size: 13.5px; color: var(--text-dim); line-height: 1.45; }
+
+  #summary, #glueSummary { padding: 18px 22px; background: rgba(79,172,254,.08); border-radius: 10px;
+             font-size: 19px; border-left: 4px solid var(--accent); line-height: 1.65; }
+
+  .shop-row { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; align-items: stretch; }
+  .shop-row .btn.yellow { justify-content: flex-start; width: 100%; font-size: 15px; }
+
+  .chain-step { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; font-size: 15.5px; line-height: 1.5; }
+  .chain-step .num { color: var(--accent); font-weight: 700; min-width: 20px; }
+  .chain-step .cond { min-width: 170px; }
+  .chain-step .cond b { color: var(--text-main); }
+  .chain-step .arr { color: var(--text-dim); }
+  .chain-step .res { color: var(--text-main); }
+  .chain-title { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; font-weight: 600;
+                 text-transform: uppercase; letter-spacing: .5px; }
+  .chain-final { margin-top: 10px; font-size: 15.5px; }
+
+  .hint-strip { max-width: 980px; margin: 18px auto 22px;
+                font-size: 13.5px; color: var(--text-dim);
+                padding: 12px 18px; background: rgba(243,156,18,.08);
+                border-radius: 10px; line-height: 1.55;
+                transition: opacity .6s ease; }
+  .hint-strip.fade { opacity: 0; }
+  .hint-strip b { color: var(--warning); }
+
+  .version { position: fixed; left: 10px; bottom: 8px; z-index: 50;
+             font-size: 11px; color: rgba(224,230,239,.45); user-select: none; }
+
+  @media (max-width: 600px) {
+    .go-row { flex-direction: column; }
+    .go-row .btn { width: 100%; justify-content: center; }
+    .step { padding: 18px 16px; }
+    header { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lp-logo">ЛЕМАНА<br>ПРО</div>
+  <div>
+    <h1>Подбор затирки и клея для плитки</h1>
+    <div class="sub">Плитка, затирка и клей из ассортимента Лемана ПРО</div>
+  </div>
+</header>
+
+<div class="hint-strip">
+  <b>Как это работает:</b> выберите цвет и тип плитки, укажите условия укладки — приложение рассчитает затирку и клей и покажет товары из магазина.
+</div>
+
+<main>
+
+  <!-- ШАГ 1 -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="spacer">
+        <h2>Плитка</h2>
+        <div class="hint">Выберите тип и цвет вашей плитки</div>
+      </div>
+      <button class="btn small danger" onclick="resetAll()">↩ Сброс</button>
+    </div>
+
+    <div class="fields" style="margin-bottom:20px">
+      <div class="field"><label>Тип плитки</label>
+        <select id="tType" onchange="onTileTypeChange()">
+          <option value="ceramic">Керамическая</option>
+          <option value="porcelain">Керамогранит</option>
+          <option value="clinker">Клинкерная</option>
+          <option value="mosaic">Мозаика</option>
+        </select></div>
+    </div>
+
+    <div class="palette" id="palette"></div>
+    <div class="custom-row">
+      <input type="color" id="customColor" value="#4a4a4a" oninput="setColor(this.value)">
+      <span style="font-size:13px;color:var(--text-dim)">Свой оттенок, если палитры мало</span>
+    </div>
+  </div>
+
+  <!-- ШАГ 2 -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div><h2>Условия укладки</h2><div class="hint">Где и как будет лежать плитка — от этого зависит тип затирки и клея</div></div>
+    </div>
+
+    <div class="fields">
+      <div class="field"><label>Помещение</label>
+        <select id="tZone">
+          <option value="dry">Сухое — гостиная, спальня</option>
+          <option value="wet">Влажное — кухня, ванная</option>
+          <option value="constant_water">Постоянная вода — душ, бассейн</option>
+        </select></div>
+      <div class="field"><label>Основание</label>
+        <select id="tSub">
+          <option value="concrete">Бетон, стяжка</option>
+          <option value="gypsum_board">Гипсокартон</option>
+          <option value="wood">Дерево, ДСП</option>
+        </select></div>
+      <div class="field"><label>Размер плитки, мм</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="tL" value="600" min="1" title="длина">
+          <input type="number" id="tW" value="600" min="1" title="ширина">
+        </div></div>
+      <div class="field"><label>Толщина, мм</label><input type="number" id="tD" value="9" min="1"></div>
+      <div class="field"><label>Ширина шва, мм</label><input type="number" id="tJ" value="3" min="1"></div>
+      <div class="field"><label>Площадь, м²</label><input type="number" id="tA" value="10" step="0.1" min="0.1"></div>
+    </div>
+    <div class="pickers">
+      <label class="pick"><input type="checkbox" id="tHeated"> Тёплый пол</label>
+      <label class="pick"><input type="checkbox" id="tOutdoor"> Улица, фасад</label>
+      <label class="pick"><input type="checkbox" id="tLoad"> Высокие нагрузки</label>
+      <label class="pick"><input type="checkbox" id="tGlossy"> Глянцевая плитка</label>
+    </div>
+  </div>
+
+  <div class="go-row">
+    <button class="btn accent big" onclick="generate()">🧮 Расчет затирки</button>
+    <button class="btn grey big" onclick="showGlue()">🪣 Расчет клея</button>
+  </div>
+
+  <!-- ПОДБОР КЛЕЯ -->
+  <div id="glueResults" style="display:none">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">🪣</div>
+        <div><h2>Подбор клея</h2><div class="hint">Лучшие варианты — вверху с зелёной подсветкой</div></div>
+      </div>
+      <div id="glueSummary"></div>
+      <div id="glueChain" style="margin-top:14px"></div>
+      <table>
+        <thead><tr><th>Клей</th><th>Класс</th><th>Сколько брать</th><th></th></tr></thead>
+        <tbody id="glueBox"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ШАГ 3 -->
+  <div id="results">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <div><h2>Результат</h2><div class="hint">Лучшие варианты — вверху с зелёной подсветкой</div></div>
+      </div>
+      <div class="previews" id="variantsBox"></div>
+    </div>
+
+    <div class="step">
+      <div id="summary"></div>
+      <div class="shop-row" id="shopRow"></div>
+      <table>
+        <thead><tr><th>Затирка</th><th>Тип</th><th>Сколько брать</th><th></th></tr></thead>
+        <tbody id="prodBox"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div class="version">Plitca2026 · версия 3.0 (Android)</div>
+
+<script>
+const DATA = {
+  "catalog": [
+    {"sku": "CE33-01", "title": "Ceresit CE 33 Super 2 кг", "type": "cement", "pkg": 2,
+     "joints": [1, 6], "available": true,
+     "note": "Для сухих комнат: легко наносится, дёшево. Постоянной воды боится.",
+     "colors": {"серый": "#8C8C8C", "белый": "#F2F2F2", "бежевый": "#D9C7A7",
+                "графит": "#4A4A4A", "терракота": "#B5651D"}},
+    {"sku": "CE40-01", "title": "Ceresit CE 40 Aquastatic 2 кг", "type": "cement_hydro", "pkg": 2,
+     "joints": [1, 10], "available": true,
+     "note": "Влагостойкая — частый выбор для ванных и кухонь.",
+     "colors": {"серый": "#8C8C8C", "белый": "#F2F2F2", "бежевый": "#D9C7A7", "графит": "#4A4A4A"}},
+    {"sku": "MAPEI-UC", "title": "Mapei Ultracolor Plus 5 кг", "type": "cement_hydro", "pkg": 5,
+     "joints": [1, 20], "available": true,
+     "note": "Фаворит мастеров: быстро схватывается, шов не требует герметика, богатая палитра.",
+     "colors": {"серый": "#8C8C8C", "белый": "#F2F2F2", "бежевый": "#D9C7A7", "графит": "#4A4A4A",
+                "чёрный": "#2B2B2B", "терракота": "#B5651D", "зелёный": "#5F7161", "синий": "#4C6A92"}},
+    {"sku": "CE89-01", "title": "Ceresit CE 89 Ultraepoxy 2,5 кг", "type": "epoxy", "pkg": 2.5,
+     "joints": [1, 15], "available": true,
+     "note": "Эпоксидная для постоянной воды и химии: вечный шов, но дорогая и требует опыта.",
+     "colors": {"серый": "#8C8C8C", "графит": "#4A4A4A", "чёрный": "#2B2B2B", "белый": "#F2F2F2"}},
+    {"sku": "LITOGL", "title": "Litokol Litoglass 0,3 кг (туба)", "type": "epoxy", "pkg": 0.3,
+     "joints": [1, 3], "available": true,
+     "note": "Туба для мелких швов: мозаика, фартук, акценты.",
+     "colors": {"серый": "#8C8C8C", "белый": "#F2F2F2", "графит": "#4A4A4A"}},
+    {"sku": "POLY-01", "title": "Bergauf Elast Polymer 5 кг", "type": "polymer", "pkg": 5,
+     "joints": [1, 10], "available": true,
+     "note": "Эластичная — для тёплого пола и подвижных оснований, шов не трескается.",
+     "colors": {"серый": "#8C8C8C", "белый": "#F2F2F2", "бежевый": "#D9C7A7", "графит": "#4A4A4A"}},
+    {"sku": "FURAN-01", "title": "Mapei Kerafuga (фуран) 5 кг", "type": "furan", "pkg": 5,
+     "joints": [2, 15], "available": true,
+     "note": "Для улицы и промышленных объектов. Только чёрная.",
+     "colors": {"чёрный": "#2B2B2B"}}
+  ],
+  "glues": [
+    {"sku": "CM9", "title": "Ceresit CM 9 Extra 25 кг", "type": "cement_basic",
+     "pkg": 25, "price": 780, "consumption": 3.5,
+     "note": "Универсальный: плитка на бетон и штукатурку внутри помещений.",
+     "best": ["dry"]},
+    {"sku": "CM11", "title": "Ceresit CM 11 Flex 25 кг", "type": "cement_flex",
+     "pkg": 25, "price": 1150, "consumption": 4.0,
+     "note": "Эластичный: тёплый пол, гипсокартон, крупноформат, влажные зоны.",
+     "best": ["wet", "heated"]},
+    {"sku": "CM17", "title": "Ceresit CM 17 Premium 25 кг", "type": "cement_flex",
+     "pkg": 25, "price": 1690, "consumption": 4.5,
+     "note": "Высокая фиксация для керамогранита и камня, фасады, улица.",
+     "best": ["outdoor", "heavy", "big"]},
+    {"sku": "BERG-MARMO", "title": "Bergauf Marmo 25 кг", "type": "cement_flex",
+     "pkg": 25, "price": 890, "consumption": 3.0, "white": true,
+     "note": "Белый клей для мрамора, светлого камня и мозаики — не пятнит.",
+     "best": ["stone", "dry", "wet"]},
+    {"sku": "GRANI-RAPID", "title": "Mapei Granirapid 25 кг (2 компонента)", "type": "cement_fast",
+     "pkg": 25, "price": 3200, "consumption": 4.5,
+     "note": "Быстротвердеющий для керамогранита: ходить можно через 4 часа.",
+     "best": ["heavy", "big"]},
+    {"sku": "LITO-EPOXY", "title": "Litokol Litoelastic Epoxy 5 кг", "type": "epoxy",
+     "pkg": 5, "price": 6400, "consumption": 2.5,
+     "note": "Эпоксидный: бассейны, души, постоянная вода и химия.",
+     "best": ["constant_water"]}
+  ]
+};
+
+const TYPE_LABEL = { cement:'Цементная', cement_hydro:'Влагостойкая цементная',
+  epoxy:'Эпоксидная', polymer:'Полимерная (эластичная)', furan:'Фурановая' };
+const ZONE_LABEL = { dry:'Сухое помещение', wet:'Влажное помещение', constant_water:'Постоянная вода' };
+const TILE_TYPE_LABEL = { ceramic:'Керамическая', porcelain:'Керамогранит',
+  clinker:'Клинкерная', mosaic:'Мозаика' };
+
+let CATALOG = [], GLUES = [];
+let currentColor = '#4A4A4A';
+
+/* ---------- цвета ---------- */
+function hexToRgb(h){ return [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]; }
+function rgbToHex(r,g,b){ const c=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); return '#'+c(r)+c(g)+c(b); }
+function rgbToHls(r,g,b){ r/=255; g/=255; b/=255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); let h=0,s=0,l=(mx+mn)/2;
+  if(mx!==mn){ const d=mx-mn; s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+    switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;} h/=6; }
+  return [h,s,l]; }
+function hlsToRgb(h,s,l){ function f(n){const k=(n+h*12)%12; return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1));}
+  return [f(0)*255,f(8)*255,f(4)*255]; }
+function shade(hex,dl){ const [r,g,b]=hexToRgb(hex); const [h,s,l]=rgbToHls(r,g,b);
+  return rgbToHex(...hlsToRgb(h,s,Math.max(0.06,Math.min(0.95,l+dl)))); }
+function colorDistance(a,b){ const c=hexToRgb(a),d=hexToRgb(b);
+  return Math.sqrt((c[0]-d[0])**2+(c[1]-d[1])**2+(c[2]-d[2])**2)/441.67; }
+function shopUrl(q){ return 'https://www.lemanapro.ru/search/?q='+encodeURIComponent(q); }
+function fmtKg(v){ return String(v).replace('.', ','); }
+function tileLightness(hex){ const [,,l]=rgbToHls(...hexToRgb(hex)); return l; }
+
+/* ---------- расчёты ---------- */
+function calcConsumption(t){
+  const perM2=(t.L+t.W)/(t.L*t.W)*t.J*t.D*1.6;
+  const total=perM2*t.A;
+  return {perM2:Math.round(perM2*100)/100,
+          total:Math.round(total*100)/100,
+          reserve:Math.round(total*1.1*100)/100};
+}
+function gluePacks(g, area){
+  if(g.pkg===25) return Math.ceil(area/5);
+  const kg=(g.consumption||4)*area*1.1;
+  return Math.ceil(kg/g.pkg);
+}
+function glueAmountText(g, area){
+  if(g.pkg===25) return gluePacks(g,area)+' уп. × 25 кг (мешок на 5 м²)';
+  const kg=+((g.consumption||4)*area*1.1).toFixed(1);
+  return fmtKg(kg)+' кг ('+gluePacks(g,area)+' уп. × '+g.pkg+' кг)';
+}
+function flatCatalog(){ const out=[];
+  for (const g of CATALOG) for (const [n,hex] of Object.entries(g.colors))
+    out.push({...g, colorName:n, colorHex:hex});
+  return out; }
+
+/* ---------- палитра ---------- */
+const PALETTE = [['#F2F2F2','белый'],['#D9C7A7','бежевый'],['#9E9E9E','серый'],['#4A4A4A','графит'],
+  ['#2B2B2B','чёрный'],['#B5651D','терракота'],['#5F7161','зелёный'],['#4C6A92','синий']];
+
+function buildPalette(){
+  const box = document.getElementById('palette');
+  PALETTE.forEach(([hex,name])=>{
+    const w = document.createElement('div'); w.className='swatch-wrap';
+    const s = document.createElement('div');
+    s.className = 'swatch'+(hex===currentColor?' active':'');
+    s.style.background = hex;
+    const n = document.createElement('div'); n.className='swatch-name'; n.textContent=name;
+    w.onclick = ()=>{ currentColor=hex;
+      document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
+      s.classList.add('active'); };
+    w.appendChild(s); w.appendChild(n); box.appendChild(w);
+  });
+}
+function setColor(hex){ currentColor=hex;
+  document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active')); }
+function applyColor(hex){ currentColor=hex; document.getElementById('customColor').value=hex;
+  document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active')); }
+
+/* ---------- тип плитки: подстановка значений ---------- */
+function onTileTypeChange(){
+  const type = document.getElementById('tType').value;
+  if(type==='mosaic'){
+    document.getElementById('tL').value = 100;
+    document.getElementById('tW').value = 100;
+    document.getElementById('tJ').value = 2;
+  } else if(type==='clinker'){
+    document.getElementById('tL').value = 250;
+    document.getElementById('tW').value = 120;
+    document.getElementById('tJ').value = 8;
+    document.getElementById('tOutdoor').checked = true;
+  } else {
+    document.getElementById('tL').value = 600;
+    document.getElementById('tW').value = 600;
+    document.getElementById('tJ').value = 3;
+  }
+}
+
+/* ---------- статус ---------- */
+function setStatus(msg,kind){ /* зарезервировано */ }
+
+function resetAll(){
+  document.getElementById('glueResults').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('variantsBox').innerHTML = '';
+  document.getElementById('prodBox').innerHTML = '';
+  document.getElementById('glueBox').innerHTML = '';
+  document.getElementById('summary').innerHTML = '';
+  document.getElementById('glueSummary').innerHTML = '';
+  document.getElementById('glueChain').innerHTML = '';
+  document.getElementById('shopRow').innerHTML = '';
+  applyColor('#4A4A4A');
+  document.getElementById('tType').value = 'ceramic';
+  document.getElementById('tHeated').checked = false;
+  document.getElementById('tOutdoor').checked = false;
+  document.getElementById('tLoad').checked = false;
+  document.getElementById('tGlossy').checked = false;
+  onTileTypeChange();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- алгоритм затирки ---------- */
+function readTile(){
+  return {
+    type:document.getElementById('tType').value,
+    L:+document.getElementById('tL').value, W:+document.getElementById('tW').value,
+    D:+document.getElementById('tD').value, A:+document.getElementById('tA').value,
+    J:+document.getElementById('tJ').value, color:currentColor,
+    zone:document.getElementById('tZone').value,
+    substrate:document.getElementById('tSub').value,
+    glossy:document.getElementById('tGlossy').checked,
+    heated:document.getElementById('tHeated').checked,
+    outdoor:document.getElementById('tOutdoor').checked,
+    heavy:document.getElementById('tLoad').checked };
+}
+function classifyGrout(t){
+  const s={cement:0,cement_hydro:0,epoxy:0,polymer:0};
+  if(t.zone==='dry') s.cement+=2; else if(t.zone==='wet') s.cement_hydro+=2;
+  else if(t.zone==='constant_water') s.epoxy+=3;
+  if(t.heated){s.epoxy++;s.cement_hydro++;s.polymer++;}
+  if(t.outdoor){s.epoxy+=2;s.cement_hydro++;}
+  if(t.heavy){s.epoxy+=2;s.polymer++;}
+  if(t.substrate!=='concrete') s.cement_hydro++;
+  return Object.keys(s).reduce((a,b)=>s[a]>=s[b]?a:b);
+}
+function scoreItem(item,c){
+  let s=0; const t=item.type;
+  if(t==='epoxy')s+=30; if(t==='polymer')s+=25; if(t==='cement_hydro')s+=20;
+  if(t==='furan')s+=28; if(t==='cement')s+=15;
+  if(c.heated&&t==='cement')s-=50; if(c.outdoor&&t==='cement')s-=50;
+  if(c.wet&&t==='cement')s-=50; if(c.load&&t==='cement')s-=40;
+  if(c.heated&&(t==='epoxy'||t==='polymer'))s+=15;
+  if(c.outdoor&&(t==='furan'||t==='epoxy'))s+=15;
+  if(c.wet&&(t==='epoxy'||t==='furan'))s+=15;
+  return s;
+}
+function colorVariants(hex,groutType){
+  const [h,s,l]=rgbToHls(...hexToRgb(hex));
+  const isCement=groutType==='cement'||groutType==='cement_hydro';
+  return [
+    {name:isCement?'Базовый (учтено высыхание)':'Тон в тон', hex:shade(hex,isCement?-0.16:0)},
+    {name:'На два тона темнее', hex:shade(hex,-0.16)},
+    {name:'Нейтральный серый', hex:l<=0.5?'#8C8C8C':'#7F7F7F'}];
+}
+function drawPreview(canvas,tileHex,jointHex,jointMM,glossy){
+  const ctx=canvas.getContext('2d'), size=canvas.width, n=5;
+  const jw=Math.max(1.5,Math.min(14,jointMM*size/300)), tw=(size-jw*(n+1))/n;
+  ctx.fillStyle=jointHex; ctx.fillRect(0,0,size,size);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const x=jw+j*(tw+jw), y=jw+i*(tw+jw);
+    ctx.fillStyle=tileHex;
+    if(glossy){ ctx.save(); ctx.shadowColor='#000'; ctx.shadowBlur=3;
+      ctx.fillRect(x,y,tw,tw); ctx.restore(); }
+    else ctx.fillRect(x,y,tw,tw);
+  }
+}
+
+function generate(){
+  const t = readTile();
+  if(!(t.L>0)||!(t.W>0)||!(t.D>0)||!(t.A>0)||!(t.J>0)) return;
+
+  const conditions={heated:t.heated,outdoor:t.outdoor,wet:t.zone!=='dry',load:t.heavy};
+  const idealType=classifyGrout(t);
+  const cons=calcConsumption(t);
+  const variants=colorVariants(t.color,idealType);
+
+  const box=document.getElementById('variantsBox'); box.innerHTML='';
+  variants.forEach(v=>{
+    const w=document.createElement('div');
+    w.className='variant';
+    const c=document.createElement('canvas'); c.width=170; c.height=170;
+    drawPreview(c,t.color,v.hex,t.J,t.glossy);
+    w.appendChild(c);
+    w.insertAdjacentHTML('beforeend','<div class="vname">'+v.name+'</div>');
+    box.appendChild(w);
+  });
+
+  const flat=flatCatalog();
+  const filtered=flat.filter(g=>t.J>=g.joints[0]&&t.J<=g.joints[1]&&g.available!==false);
+  const pb=document.getElementById('prodBox');
+  if(!filtered.length){
+    pb.innerHTML='<tr><td colspan="4">Для шва '+t.J+' мм затирок в каталоге нет — отредактируйте список DATA в файле.</td></tr>';
+    document.getElementById('summary').innerHTML='';
+    document.getElementById('shopRow').innerHTML='';
+    document.getElementById('results').style.display='block';
+    return;
+  }
+
+  const scored=[];
+  for(const v of variants)for(const g of filtered){
+    const d=colorDistance(g.colorHex,v.hex);
+    if(d>0.35) continue;
+    let cond=scoreItem(g,conditions);
+    if(g.type===idealType) cond+=20;
+    const tier = (cond<0 || cond>=35) ? 0 : 1;
+    const sortKey = tier*10000 + Math.round(d*100);
+    scored.push({item:g,cond,sortKey});
+  }
+  scored.sort((a,b)=>a.sortKey-b.sortKey);
+
+  const bestBySku=new Map();
+  for(const s of scored){
+    const sku=s.item.sku;
+    if(!bestBySku.has(sku) || s.sortKey<bestBySku.get(sku).sortKey)
+      bestBySku.set(sku,s);
+  }
+  const unique=Array.from(bestBySku.values());
+
+  document.getElementById('summary').innerHTML =
+    'По формуле: <b>'+fmtKg(cons.total)+' кг</b> на '+fmtKg(t.A)+' м² (расход '+fmtKg(cons.perM2)+' кг/м²)'+
+    ' • с запасом 10%: <b>'+fmtKg(cons.reserve)+' кг</b>'+
+    ' • плитка: '+TILE_TYPE_LABEL[t.type]+' • помещение: '+ZONE_LABEL[t.zone];
+
+  pb.innerHTML='';
+  if(!unique.length)
+    pb.innerHTML='<tr><td colspan="4">Подходящих затирок в каталоге нет.</td></tr>';
+
+  unique.slice(0,8).forEach(s=>{
+    const g=s.item;
+    const packs=Math.ceil(cons.reserve/g.pkg);
+    let tag,cls;
+    if(s.cond<0){tag='Не для этих условий';cls='warn';}
+    else if(s.cond>=35){tag='Отличный выбор';cls='exact';}
+    else {tag='Подходит';cls='close';}
+    const tr=document.createElement('tr');
+    if(s.cond>=35) tr.className='rec-row';
+    tr.innerHTML =
+      '<td class="title-cell"><b>'+g.title+'</b> — '+g.colorName+
+        '<div class="note-cell">'+(g.note||'')+'</div></td>'+
+      '<td>'+TYPE_LABEL[g.type]+'</td>'+
+      '<td>'+packs+' уп. × '+g.pkg+' кг</td>'+
+      '<td><span class="tag '+cls+'">'+tag+'</span><br>'+
+        '<a class="buy" href="'+shopUrl(g.title)+'" target="_blank">Купить →</a></td>';
+    pb.appendChild(tr);
+  });
+
+  const sr=document.getElementById('shopRow');
+  sr.innerHTML='<div style="font-size:15px;color:var(--text-dim);margin-bottom:2px">Варианты в магазине:</div>';
+  unique.slice(0,3).forEach(s=>{
+    const g=s.item;
+    const packs=Math.ceil(cons.reserve/g.pkg);
+    const a=document.createElement('a');
+    a.className='btn yellow'; a.href=shopUrl(g.title); a.target='_blank';
+    a.textContent='🛒 '+g.title+' ('+g.colorName+') — '+packs+' уп.';
+    sr.appendChild(a);
+  });
+
+  document.getElementById('results').style.display='block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- подбор клея ---------- */
+const GLUE_TYPE_LABEL = { cement_basic:'Цементный универсальный', cement_flex:'Цементный эластичный (C2 S1)',
+  cement_fast:'Цементный быстротвердеющий', epoxy:'Эпоксидный' };
+
+function classifyGlue(t){
+  const need=[];
+  if(t.type==='porcelain') need.push('big','heavy');
+  if(t.type==='clinker')   need.push('outdoor','heavy');
+  if(t.type==='mosaic')    need.push('mosaic');
+  if(t.zone==='constant_water') need.push('constant_water');
+  if(t.heated) need.push('heated');
+  if(t.outdoor) need.push('outdoor');
+  if(t.heavy) need.push('heavy');
+  if(t.L>=600||t.W>=600) need.push('big');
+  if(t.zone==='wet') need.push('wet');
+  if(t.zone==='dry'&&!t.heated&&!t.outdoor&&!t.heavy) need.push('dry');
+  return need.length?need:['dry'];
+}
+function glueScore(g,need,t){
+  let s=0;
+  for(const n of need) if(g.best.includes(n)) s+=20;
+  if(g.type==='epoxy') s-=10;
+  if(g.type==='cement_fast') s+=5;
+  if(g.type==='cement_flex') s+=10;
+  if(t.type==='mosaic' && g.white) s+=30;
+  if(t.type==='mosaic' && g.type==='epoxy') s-=15;
+  if(t.type==='clinker' && g.type==='cement_basic') s-=40;
+  if(t.type==='porcelain' && g.type==='cement_basic') s-=25;
+  if(t.type==='porcelain' && g.type==='cement_flex') s+=10;
+  if(t.zone==='constant_water'&&g.type!=='epoxy') s-=40;
+  if(t.outdoor&&(g.type==='cement_basic')) s-=40;
+  if(t.heated&&(g.type==='cement_basic')) s-=40;
+  if(t.heavy&&(g.type==='cement_basic')) s-=40;
+  return s;
+}
+function buildGlueChain(t){
+  const steps=[];
+  const typeReq={
+    ceramic:'пористая, сцепление хорошее — хватает класса C1',
+    porcelain:'почти не впитывает воду — нужна высокая адгезия, класс C2',
+    clinker:'плотная и морозостойкая — C2, клей для улицы и сложных оснований',
+    mosaic:'мелкий формат и видимые швы — белый клей, чтобы не просвечивал сквозь мозаику'
+  };
+  steps.push({from:'Тип: '+TILE_TYPE_LABEL[t.type], to:typeReq[t.type]});
+  if(t.zone==='constant_water')
+    steps.push({from:'Постоянная вода', to:'только эпоксидный клей — цементный разрушится'});
+  else if(t.zone==='wet')
+    steps.push({from:'Влажное помещение', to:'влагостойкий эластичный клей'});
+  else
+    steps.push({from:'Сухое помещение', to:'достаточно универсального клея класса C1'});
+  if(t.heated) steps.push({from:'Тёплый пол', to:'эластичный клей (S1) — держит тепловые деформации'});
+  if(t.outdoor) steps.push({from:'Улица', to:'морозостойкий клей с высокой адгезией'});
+  if(t.heavy)  steps.push({from:'Высокие нагрузки', to:'клей с повышенной фиксацией'});
+  if(t.L>=600||t.W>=600) steps.push({from:'Крупный формат', to:'класс C2 — тяжёлая плитка не сползёт'});
+  if(tileLightness(t.color)>=0.6)
+    steps.push({from:'Плитка светлая', to:'белый клей — серый может пятнить светлую плитку и швы'});
+  else
+    steps.push({from:'Плитка тёмная', to:'подойдёт стандартный серый клей — дешевле'});
+  return steps;
+}
+function glueScoreFull(g, t){
+  const need = classifyGlue(t);
+  const light = tileLightness(t.color) >= 0.6;
+  let s = glueScore(g, need, t);
+  if(light && g.white) s += 35;
+  if(light && !g.white && t.zone!=='constant_water') s -= 10;
+  if(!light && g.white) s -= 20;
+  return s;
+}
+
+function showGlue(){
+  if(!GLUES.length) return;
+  const t=readTile();
+  if(!(t.A>0)) return;
+
+  const inStock = GLUES.filter(g=>g.available!==false);
+  const rated = inStock.map(g=>({g,sc:glueScoreFull(g,t)}))
+                   .sort((a,b)=>(b.sc-a.sc)||(a.g.price-b.g.price));
+
+  document.getElementById('glueSummary').innerHTML =
+    'Мешок 25 кг рассчитан на 5 м² • плитка: '+TILE_TYPE_LABEL[t.type]+' • условия: '+
+    (t.heated?'тёплый пол; ':'')+(t.outdoor?'улица; ':'')+(t.heavy?'нагрузки; ':'')+
+    ZONE_LABEL[t.zone]+(t.L>=600?' • крупноформат':'');
+
+  const chainBox=document.getElementById('glueChain');
+  const chain=buildGlueChain(t);
+  chainBox.innerHTML =
+    '<div class="chain-title">Логика подбора</div>'+
+    chain.map((s,i)=>
+      '<div class="chain-step">'+
+      '<span class="num">'+(i+1)+'.</span>'+
+      '<span class="cond"><b>'+s.from+'</b></span>'+
+      '<span class="arr">→</span>'+
+      '<span class="res">'+s.to+'</span></div>').join('')+
+    '<div class="chain-final"><b>Итог:</b> '+
+      (rated[0]?rated[0].g.title:'—')+' — лучший вариант по всем шагам.</div>';
+
+  const box=document.getElementById('glueBox'); box.innerHTML='';
+  if(!rated.length)
+    box.innerHTML='<tr><td colspan="4">Клей под эти условия отсутствует в каталоге.</td></tr>';
+
+  rated.slice(0,5).forEach((x,i)=>{
+    const g=x.g;
+    let tag,cls;
+    if(x.sc>=55){tag='Отличный выбор';cls='exact';}
+    else if(x.sc>=20){tag='Подходит';cls='close';}
+    else {tag='Запасной вариант';cls='close';}
+    const tr=document.createElement('tr');
+    if(i===0 || x.sc>=55) tr.className='rec-row';
+    tr.innerHTML =
+      '<td class="title-cell"><b>'+g.title+'</b>'+
+        '<div class="note-cell">'+(g.note||'')+'</div></td>'+
+      '<td>'+GLUE_TYPE_LABEL[g.type]+'</td>'+
+      '<td>'+glueAmountText(g, t.A)+'</td>'+
+      '<td><span class="tag '+cls+'">'+tag+'</span><br>'+
+        '<a class="buy" href="'+shopUrl(g.title)+'" target="_blank">Купить →</a></td>';
+    box.appendChild(tr);
+  });
+
+  const res=document.getElementById('glueResults');
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- ротация подсказок ---------- */
+const TIPS = [
+  '<b>Совет:</b> клей под светлую плитку берите белый — серый может проступать через тонкий слой и пятнить швы.',
+  '<b>Помните:</b> эпоксидная затирка не боится воды и химии, но застывает за 30–40 минут — замешивайте малыми порциями.',
+  '<b>Подсказка:</b> для тёплого пола нужна эластичная затирка (S1) — обычная цементная потрескается от нагрева.',
+  '<b>Совет:</b> перед затиркой швы смочите водой — сухая основа вытянет воду из смеси, и шов потрескается.',
+  '<b>Помните:</b> шов 2–3 мм — стандарт для стен, 3–5 мм для пола. Слишком узкий шов трескается, слишком широкий пачкается.',
+  '<b>Подсказка:</b> запас клея и затирки — 10%: часть уйдёт на черновые пробы и подрезку.',
+  '<b>Совет:</b> тёмный шов скрывает грязь в прихожей и на кухне, светлый визуально расширяет маленькое помещение.',
+  '<b>Помните:</b> белые затирки на полу со временем желтеют — для пола практичнее серые и бежевые.',
+  '<b>Подсказка:</b> точный оттенок затирки проверяйте выкрасом при том же свете, что будет в помещении.'
+];
+
+let tipIndex = 0;
+function showTip(i){
+  const el = document.querySelector('.hint-strip');
+  if(!el) return;
+  el.classList.add('fade');
+  setTimeout(()=>{
+    el.innerHTML = TIPS[i % TIPS.length];
+    el.classList.remove('fade');
+  }, 600);
+}
+function startTips(){
+  showTip(0);
+  setInterval(()=>{ tipIndex++; showTip(tipIndex); }, 8000);
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  CATALOG = DATA.catalog; GLUES = DATA.glues;
+  buildPalette(); startTips();
+});
+</script>
+</body>
+</html>
