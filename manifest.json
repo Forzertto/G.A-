@@ -1,0 +1,12 @@
+{
+  "name": "Плитка, затирка и клей — Лемана ПРО",
+  "short_name": "6 Отдел Про",
+  "start_url": "plitca_android.html",
+  "display": "standalone",
+  "background_color": "#FFD200",
+  "theme_color": "#FFD200",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
