@@ -263,7 +263,7 @@
 
 </main>
 
-<div class="version">Plitca2026 · версия 3.0 (Android)</div>
+<div class="version">Plitca2026 · версия 3.1 (Android)</div>
 
 <script>
 const DATA = {
@@ -416,6 +416,7 @@ function onTileTypeChange(){
     document.getElementById('tL').value = 600;
     document.getElementById('tW').value = 600;
     document.getElementById('tJ').value = 3;
+    document.getElementById('tOutdoor').checked = false;
   }
 }
 
@@ -438,6 +439,8 @@ function resetAll(){
   document.getElementById('tOutdoor').checked = false;
   document.getElementById('tLoad').checked = false;
   document.getElementById('tGlossy').checked = false;
+  document.getElementById('tZone').value = 'dry';
+  document.getElementById('tSub').value = 'concrete';
   onTileTypeChange();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -482,7 +485,7 @@ function colorVariants(hex,groutType){
   const isCement=groutType==='cement'||groutType==='cement_hydro';
   return [
     {name:isCement?'Базовый (учтено высыхание)':'Тон в тон', hex:shade(hex,isCement?-0.16:0)},
-    {name:'На два тона темнее', hex:shade(hex,-0.16)},
+    {name:'На два тона темнее', hex:shade(hex,-0.32)},
     {name:'Нейтральный серый', hex:l<=0.5?'#8C8C8C':'#7F7F7F'}];
 }
 function drawPreview(canvas,tileHex,jointHex,jointMM,glossy){
@@ -535,8 +538,8 @@ function generate(){
     if(d>0.35) continue;
     let cond=scoreItem(g,conditions);
     if(g.type===idealType) cond+=20;
-    const tier = (cond<0 || cond>=35) ? 0 : 1;
-    const sortKey = tier*10000 + Math.round(d*100);
+    const tier = cond<0 ? 2 : (cond>=35 ? 0 : 1);
+    const sortKey = tier*10000 + Math.round(d*100) - cond;
     scored.push({item:g,cond,sortKey});
   }
   scored.sort((a,b)=>a.sortKey-b.sortKey);
