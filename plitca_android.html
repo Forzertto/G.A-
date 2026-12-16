@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плитка, затирка и клей — Лемана ПРО</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<title>Плитка, затирка и клей — Лемана ПРО</title>
 <style>
   :root {
     --bg-body: #0b172b; --bg-panel: #16213e; --bg-field: #0d1428;
@@ -89,7 +89,7 @@
   #results, #glueResults { display: none; }
   .previews { display: flex; gap: 22px; flex-wrap: wrap; }
   .variant { text-align: center; }
-  .variant canvas { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .variant canvas { display: block; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
   .variant .vname { font-size: 16px; margin-top: 8px; font-weight: 600; }
 
   table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 16px; }
@@ -112,6 +112,7 @@
 
   .shop-row { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; align-items: stretch; }
   .shop-row .btn.yellow { justify-content: flex-start; width: 100%; font-size: 15px; }
+  .shop-row .shop-label { font-size: 15px; color: var(--text-dim); margin-bottom: 2px; }
 
   .chain-step { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; font-size: 15.5px; line-height: 1.5; }
   .chain-step .num { color: var(--accent); font-weight: 700; min-width: 20px; }
@@ -139,6 +140,23 @@
     .go-row .btn { width: 100%; justify-content: center; }
     .step { padding: 18px 16px; }
     header { padding: 12px 16px; }
+
+    #summary, #glueSummary { font-size: 16px; padding: 14px 16px; }
+
+    .chain-step { flex-wrap: wrap; }
+    .chain-step .cond { min-width: 0; width: 100%; }
+    .chain-step .arr { display: none; }
+
+    table { display: block; }
+    thead { display: none; }
+    tbody { display: block; }
+    tr { display: block; background: var(--bg-field); border: 1px solid var(--border);
+         border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    tr.rec-row { background: rgba(46,204,113,.14);
+                 box-shadow: inset 4px 0 0 var(--success); }
+    tr.rec-row td { border-bottom: none; }
+    td { display: block; border-bottom: none; padding: 4px 0; }
+    td .tag { margin-bottom: 8px; }
   }
 </style>
 </head>
@@ -237,6 +255,7 @@
       </div>
       <div id="glueSummary"></div>
       <div id="glueChain" style="margin-top:14px"></div>
+      <div class="shop-row" id="glueShopRow"></div>
       <table>
         <thead><tr><th>Клей</th><th>Класс</th><th>Сколько брать</th><th></th></tr></thead>
         <tbody id="glueBox"></tbody>
@@ -266,7 +285,7 @@
 
 </main>
 
-<div class="version">Plitca2026 · версия 3.1 (Android)</div>
+<div class="version">Плитка про · версия 3.3 (Android)</div>
 
 <script>
 const DATA = {
@@ -436,6 +455,7 @@ function resetAll(){
   document.getElementById('glueSummary').innerHTML = '';
   document.getElementById('glueChain').innerHTML = '';
   document.getElementById('shopRow').innerHTML = '';
+  document.getElementById('glueShopRow').innerHTML = '';
   applyColor('#4A4A4A');
   document.getElementById('tType').value = 'ceramic';
   document.getElementById('tHeated').checked = false;
@@ -584,7 +604,7 @@ function generate(){
   });
 
   const sr=document.getElementById('shopRow');
-  sr.innerHTML='<div style="font-size:15px;color:var(--text-dim);margin-bottom:2px">Варианты в магазине:</div>';
+  sr.innerHTML='<div class="shop-label">Варианты в магазине:</div>';
   unique.slice(0,3).forEach(s=>{
     const g=s.item;
     const packs=Math.ceil(cons.reserve/g.pkg);
@@ -695,6 +715,16 @@ function showGlue(){
     '<div class="chain-final"><b>Итог:</b> '+
       (rated[0]?rated[0].g.title:'—')+' — лучший вариант по всем шагам.</div>';
 
+  const gsr=document.getElementById('glueShopRow');
+  gsr.innerHTML='<div class="shop-label">Варианты в магазине:</div>';
+  rated.slice(0,3).forEach(x=>{
+    const g=x.g;
+    const a=document.createElement('a');
+    a.className='btn yellow'; a.href=shopUrl(g.title); a.target='_blank';
+    a.textContent='🛒 '+g.title+' — '+glueAmountText(g, t.A);
+    gsr.appendChild(a);
+  });
+
   const box=document.getElementById('glueBox'); box.innerHTML='';
   if(!rated.length)
     box.innerHTML='<tr><td colspan="4">Клей под эти условия отсутствует в каталоге.</td></tr>';
@@ -754,7 +784,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   CATALOG = DATA.catalog; GLUES = DATA.glues;
   buildPalette(); startTips();
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js');
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
 });
 </script>
 </body>
