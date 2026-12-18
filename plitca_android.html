@@ -23,6 +23,8 @@
   .lp-logo { background: #14181f; color: var(--yellow); font-weight: 800; font-size: 16px;
              letter-spacing: 1.5px; padding: 10px 16px; border-radius: 10px; line-height: 1.25;
              text-align: center; user-select: none; }
+  .top-label { font-size: 12px; font-weight: 800; color: #4d4d33;
+               text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
   header h1 { font-size: 18px; font-weight: 800; color: #14181f; }
   header .sub { font-size: 12.5px; color: #4d4d33; margin-top: 3px; }
 
@@ -165,13 +167,14 @@
 <header>
   <div class="lp-logo">ЛЕМАНА<br>ПРО</div>
   <div>
-    <h1>Подбор затирки и клея для плитки (расчет СВП)</h1>
+    <div class="top-label">Расчет СВП</div>
+    <h1>Подбор затирки и клея для плитки</h1>
     <div class="sub">Плитка, затирка и клей из ассортимента Лемана ПРО</div>
   </div>
 </header>
 
 <div class="hint-strip">
-  <b>Как это работает:</b> выберите цвет и тип плитки, укажите условия укладки — приложение рассчитает затирку и клей и покажет товары из магазина.
+  <b>Как это работает:</b> выберите цвет и тип плитки, укажите условия укладки — приложение рассчитает затирку, клей и СВП и покажет товары из магазина.
 </div>
 
 <main>
@@ -301,8 +304,7 @@
 
 </main>
 
-<div class="version" id="versionBar">Плитка про · версия 3.5 (Android)</div>
-
+<div class="version" id="versionBar">Плитка про · версия 3.6 (Android)</div>
 <script>
 const DATA = {
   "catalog": [
@@ -481,6 +483,8 @@ function resetAll(){
   document.getElementById('tGlossy').checked = false;
   document.getElementById('tZone').value = 'dry';
   document.getElementById('tSub').value = 'concrete';
+  document.getElementById('tD').value = 9;
+  document.getElementById('tA').value = 10;
   onTileTypeChange();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -599,7 +603,7 @@ function generate(){
 
   pb.innerHTML='';
   if(!unique.length)
-    pb.innerHTML='<tr><td colspan="4">Подходящих затирок в каталоге нет.</td></tr>';
+    pb.innerHTML='<tr><td colspan="4">Затирок такого оттенка в каталоге нет — выбранный цвет дальше 35% от всей палитры. Возьмите нейтральный серый или бежевый.</td></tr>';
 
   unique.slice(0,8).forEach(s=>{
     const g=s.item;
@@ -872,7 +876,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   } catch(e){}
 
   var f = document.getElementById("versionBar");
-  if (f) f.innerHTML = "Плитка про · версия 3.5 (Android)<br>Обновлено: " + updated;
+  if (f) f.innerHTML = "Плитка про · версия 3.6 (Android)<br>Обновлено: " + updated;
 })();
 </script>
 </body>
