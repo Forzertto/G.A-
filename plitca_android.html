@@ -86,7 +86,7 @@
 
   .go-row { margin-top: 22px; text-align: center; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
-  #results, #glueResults { display: none; }
+  #results, #glueResults, #svpResults { display: none; }
   .previews { display: flex; gap: 22px; flex-wrap: wrap; }
   .variant { text-align: center; }
   .variant canvas { display: block; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
@@ -107,7 +107,7 @@
   a.buy:hover { text-decoration: underline; }
   .note-cell { font-size: 13.5px; color: var(--text-dim); line-height: 1.45; }
 
-  #summary, #glueSummary { padding: 18px 22px; background: rgba(79,172,254,.08); border-radius: 10px;
+  #summary, #glueSummary, #svpSummary { padding: 18px 22px; background: rgba(79,172,254,.08); border-radius: 10px;
              font-size: 19px; border-left: 4px solid var(--accent); line-height: 1.65; }
 
   .shop-row { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; align-items: stretch; }
@@ -141,7 +141,7 @@
     .step { padding: 18px 16px; }
     header { padding: 12px 16px; }
 
-    #summary, #glueSummary { font-size: 16px; padding: 14px 16px; }
+    #summary, #glueSummary, #svpSummary { font-size: 16px; padding: 14px 16px; }
 
     .chain-step { flex-wrap: wrap; }
     .chain-step .cond { min-width: 0; width: 100%; }
@@ -244,6 +244,7 @@
   <div class="go-row">
     <button class="btn accent big" onclick="generate()">🧮 Расчет затирки</button>
     <button class="btn grey big" onclick="showGlue()">🪣 Расчет клея</button>
+    <button class="btn grey big" onclick="calcSvp()">📐 Расчет СВП</button>
   </div>
 
   <!-- ПОДБОР КЛЕЯ -->
@@ -259,6 +260,21 @@
       <table>
         <thead><tr><th>Клей</th><th>Класс</th><th>Сколько брать</th><th></th></tr></thead>
         <tbody id="glueBox"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- СВП -->
+  <div id="svpResults" style="display:none">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">📐</div>
+        <div><h2>Система выравнивания плитки</h2><div class="hint">Зажимы, клинья и инструмент по вашему рисунку укладки</div></div>
+      </div>
+      <div id="svpSummary"></div>
+      <table>
+        <thead><tr><th>Товар</th><th>Назначение</th><th>Сколько брать</th><th></th></tr></thead>
+        <tbody id="svpBox"></tbody>
       </table>
     </div>
   </div>
@@ -285,7 +301,7 @@
 
 </main>
 
-<div class="version">Плитка про · версия 3.3 (Android)</div>
+<div class="version" id="versionBar">Плитка про · версия 3.4 (Android)</div>
 
 <script>
 const DATA = {
@@ -447,6 +463,7 @@ function setStatus(msg,kind){ /* зарезервировано */ }
 
 function resetAll(){
   document.getElementById('glueResults').style.display = 'none';
+  document.getElementById('svpResults').style.display = 'none';
   document.getElementById('results').style.display = 'none';
   document.getElementById('variantsBox').innerHTML = '';
   document.getElementById('prodBox').innerHTML = '';
@@ -752,6 +769,62 @@ function showGlue(){
   res.scrollIntoView({behavior:'smooth'});
 }
 
+/* ---------- СВП ---------- */
+function svpClipThickness(j){
+  if(j<=1.5) return '1,0';
+  if(j<=2)   return '1,5';
+  if(j<=3)   return '2,0';
+  if(j<=5)   return '2,5';
+  return '3,0';
+}
+
+const SVP_ITEMS = [
+  {title:'Зажимы для плитки СВП 100 шт', role:'Одноразовые зажимы: ставятся по 4 на плитку, после схватывания клея отламываются', pkg:100},
+  {title:'Клинья для плитки СВП 100 шт', role:'Многоразовые клинья: фиксируют плитку в одной плоскости, переставляются на следующий ряд', pkg:100},
+  {title:'Скобы СВП (клин-скоба) 50 шт', role:'Комбинированная альтернатива: зажим и клин в одной детали, удобно на больших форматах', pkg:50},
+  {title:'Клещи для СВП', role:'Инструмент для установки зажимов одним движением — на площади больше 5 м² экономит часы', pkg:1}
+];
+
+function calcSvp(){
+  const t=readTile();
+  if(!(t.A>0)||!(t.L>0)||!(t.W>0)) return;
+
+  const tileArea=t.L*t.W/1e6;
+  const tiles=Math.ceil(t.A/tileArea);
+  const clips=Math.ceil(tiles*4*1.1);
+  const wedges=Math.ceil(clips/2);
+  const clipPacks=Math.ceil(clips/SVP_ITEMS[0].pkg);
+  const wedgePacks=Math.ceil(wedges/SVP_ITEMS[1].pkg);
+  const thick=svpClipThickness(t.J);
+
+  document.getElementById('svpSummary').innerHTML =
+    'Плитка '+t.L+'×'+t.W+' мм: <b>'+tiles+' шт</b> на '+fmtKg(t.A)+' м² (зона: '+ZONE_LABEL[t.zone]+')'+
+    '<br>Зажимов: <b>'+clips+' шт</b> = '+clipPacks+' уп. по 100 (4 на плитку + запас 10%)'+
+    '<br>Клиньев: <b>'+wedges+' шт</b> = '+wedgePacks+' уп. по 100 (многоразовые)'+
+    '<br>Толщина ножки зажима под шов '+t.J+' мм: <b>'+thick+' мм</b> — берите упаковку с такой маркировкой';
+
+  const box=document.getElementById('svpBox'); box.innerHTML='';
+  SVP_ITEMS.forEach(function(item,i){
+    let amount;
+    if(i===0) amount=clipPacks+' уп. × 100 шт';
+    else if(i===1) amount=wedgePacks+' уп. × 100 шт';
+    else if(i===2) amount=tiles>60?'актуально для крупных форматов':'опционально';
+    else amount=t.A>5?'1 шт — нужна':'необязательна';
+    const tr=document.createElement('tr');
+    if(i===0) tr.className='rec-row';
+    tr.innerHTML=
+      '<td class="title-cell"><b>'+item.title+'</b></td>'+
+      '<td class="note-cell">'+item.role+'</td>'+
+      '<td><b>'+amount+'</b></td>'+
+      '<td><a class="buy" href="'+shopUrl(item.title)+'" target="_blank">Купить →</a></td>';
+    box.appendChild(tr);
+  });
+
+  const res=document.getElementById('svpResults');
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth'});
+}
+
 /* ---------- ротация подсказок ---------- */
 const TIPS = [
   '<b>Совет:</b> клей под светлую плитку берите белый — серый может проступать через тонкий слой и пятнить швы.',
@@ -786,6 +859,21 @@ window.addEventListener('DOMContentLoaded', ()=>{
   if ('serviceWorker' in navigator)
     navigator.serviceWorker.register('sw.js').catch(()=>{});
 });
+
+/* ---------- дата последнего обновления ---------- */
+(function(){
+  var updated = "—";
+  try {
+    var d = new Date(document.lastModified);
+    if (!isNaN(d.getTime()) && d.getFullYear() > 2000) {
+      updated = d.toLocaleDateString("ru-RU", {day:"numeric", month:"long", year:"numeric"}) +
+        " в " + d.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+    }
+  } catch(e){}
+
+  var f = document.getElementById("versionBar");
+  if (f) f.innerHTML = "Плитка про · версия 3.4 (Android)<br>Обновлено: " + updated;
+})();
 </script>
 </body>
 </html>
